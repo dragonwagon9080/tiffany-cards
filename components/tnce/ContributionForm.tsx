@@ -504,6 +504,7 @@ export default function ContributionForm({
   }
 
   const modeConfig = TNCE_MODE_CONFIG[mode];
+  const authenticationEntry = project === "rpa-tracker" && mode === "missing" && activeObject.Authentication_Number_Entry === true;
 
   const actionConfig = {
     update: {
@@ -775,7 +776,7 @@ const [
         /(\d+\s*\/\s*(?:\d+|xx))\s*$/i,
       );
 
-      setSerialNumber(existingSerialNumber || brandSerialMatch?.[1] || "");
+      setSerialNumber(authenticationEntry ? "" : existingSerialNumber || brandSerialMatch?.[1] || "");
 
       setGrade(valueFromActiveObject(activeObject, ["Grade", "grade"]));
 
@@ -855,6 +856,7 @@ setFoundBy("");
     activeObject?.Card_Title_Display,
     activeObject?.title,
 
+    authenticationEntry,
     activeObject?.Serial_Number,
     activeObject?.serialNumber,
     activeObject?.serial,
@@ -1364,6 +1366,10 @@ setFoundBy("");
 
   async function submitContribution() {
     if (submitting) return;
+    if (authenticationEntry && !/^\d+$/.test(serialNumber.trim())) {
+      setSubmitError("Enter a valid authentication number using digits only.");
+      return;
+    }
 
     const progress =
       openSubmissionProgress(
@@ -1388,7 +1394,7 @@ setFoundBy("");
     );
 
     try {
-      const cleanedSerialNumber = serialNumber.trim();
+      const cleanedSerialNumber = authenticationEntry ? `${serialNumber.trim()}/xx` : serialNumber.trim();
 
       const cleanedBrand = brand.trim();
 

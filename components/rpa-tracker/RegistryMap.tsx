@@ -227,6 +227,21 @@ export default function RegistryMap({
     };
   }
 
+  function buildAuthenticationContext(variation: string) {
+    const context = buildMissingCardContext({ variation, number: 0, denominator: 1 });
+    const baseTitle = String(groupContext.Card_Title || context.Card_Title || groupContext.Card_Title_Display || "").trim();
+    return {
+      ...context,
+      title: baseTitle,
+      Card_Title: baseTitle,
+      Card_Title_Display: baseTitle,
+      Serial_Number: "",
+      Numerator: "",
+      Denominator: "xx",
+      Authentication_Number_Entry: true,
+    };
+  }
+
   if (!printRuns.length) {
     return null;
   }
@@ -369,9 +384,18 @@ export default function RegistryMap({
                   </div>
                 ) : (
                   <div className="text-sm text-zinc-500">
-                    No Base cards have
+                    No {variation} cards have
                     been tracked yet.
                   </div>
+                )}
+                {onMissingCardClick && (
+                  <button
+                    type="button"
+                    onClick={() => onMissingCardClick(buildAuthenticationContext(variation))}
+                    className="mt-3 inline-flex items-center rounded-full border border-[#d4af37] bg-[#9c7a2d] px-4 py-2 text-sm font-bold text-black transition hover:bg-[#d4af37]"
+                  >
+                    ＋ Add Untracked Card
+                  </button>
                 )}
               </div>
             );
